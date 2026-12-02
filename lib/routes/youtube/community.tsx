@@ -73,7 +73,12 @@ async function handler(ctx) {
             const post = item.backstagePostThreadRenderer.post.backstagePostRenderer || item.backstagePostThreadRenderer.post.sharedPostRenderer.originalPost.backstagePostRenderer;
             const media = post.backstageAttachment?.postMultiImageRenderer?.images.map((i) => i.backstageImageRenderer.image.thumbnails.pop()) ?? [post.backstageAttachment?.backstageImageRenderer?.image.thumbnails.pop()];
             return {
-                title: post.contentText.runs?.[0].text ?? '',
+                title: (post.contentText.runs ?? [])
+                    .map((run) => run.text ?? '')
+                    .join('')
+                    .split('\n')
+                    .find((line) => line.trim())
+                    ?.trim() ?? '',
                 description: renderCommunityDescription(post.contentText.runs, media),
                 link: `https://www.youtube.com/post/${post.postId}`,
                 author: post.authorText.runs[0].text,
